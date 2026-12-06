@@ -156,4 +156,4 @@ MIT
 
 ## Credits
 
-Built by [Michael Martello](https://github.com/mjamiv) and [Molt](https://github.com/mjamiv/SiteEye) — a bridge engineer and his AI, proving that a single engineer with a laptop can build anything.
+Built by [mjamiv](https://github.com/mjamiv) and [Molt](https://github.com/mjamiv/SiteEye) — a bridge engineer and his AI, proving that a single engineer with a laptop can build anything.
