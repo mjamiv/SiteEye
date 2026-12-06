@@ -6,11 +6,19 @@ import http.client, base64
 from gpiozero import Button
 from PIL import Image, ImageDraw, ImageFont
 
+
+def secure_temp_path(suffix):
+    """Create a private temporary file and return its path."""
+    handle = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
+    path = handle.name
+    handle.close()
+    return path
+
 # CONFIG
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 PROXY_URL = 'http://178.156.211.138:5757'
-TG_TOKEN = '8358560979:AAHEPmk-qQg9RsmrIR2cXyNP4i4u_Hqtl2U'
-TG_CHAT = '8217278203'
+TG_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+TG_CHAT = os.environ.get('TELEGRAM_CHAT_ID', '')
 BTN_VOICE, BTN_CAMERA = 27, 17
 MIC_GAIN = 25
 MAX_REC = 30
@@ -58,7 +66,7 @@ class Eyes:
 
 
 def do_record(secs=5, stop_ev=None):
-    p = tempfile.mktemp(suffix='.wav')
+    p = secure_temp_path('.wav')
     proc = subprocess.Popen(
         ['arecord', '-D', 'plughw:1,0', '-f', 'S32_LE',
          '-r', '48000', '-c', '2', '-d', str(secs), p],
@@ -76,7 +84,7 @@ def do_record(secs=5, stop_ev=None):
 
 
 def do_boost(path):
-    out = tempfile.mktemp(suffix='.wav')
+    out = secure_temp_path('.wav')
     subprocess.run(
         ['sox', path, out, 'gain', str(MIC_GAIN),
          'rate', '16000', 'channels', '1'],
@@ -85,7 +93,7 @@ def do_boost(path):
 
 
 def do_play(path):
-    tmp = tempfile.mktemp(suffix='.wav')
+    tmp = secure_temp_path('.wav')
     subprocess.run(
         ['sox', path, '-t', 'wav', '-b', '32', '-e', 'signed',
          tmp, 'rate', '48000', 'channels', '2',
@@ -161,7 +169,7 @@ def do_tts(text):
             'Authorization': f'Bearer {OPENAI_API_KEY}',
             'Content-Type': 'application/json'
         })
-    p = tempfile.mktemp(suffix='.wav')
+    p = secure_temp_path('.wav')
     with urllib.request.urlopen(req, timeout=30) as r, open(p, 'wb') as f:
         f.write(r.read())
     return p
@@ -183,7 +191,7 @@ def do_tts_play(text):
             'Authorization': f'Bearer {OPENAI_API_KEY}',
             'Content-Type': 'application/json'
         })
-    p = tempfile.mktemp(suffix='.wav')
+    p = secure_temp_path('.wav')
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             with open(p, 'wb') as f:
@@ -260,7 +268,7 @@ def do_voice_all(audio_path, image_path=None):
 
 
 def do_snap(timeout=1500):
-    p = tempfile.mktemp(suffix='.jpg')
+    p = secure_temp_path('.jpg')
     subprocess.run(
         ['rpicam-still', '-o', p, '--width', '640', '--height', '480',
          '--nopreview', '-t', str(timeout), '--vflip', '--hflip'],
@@ -365,7 +373,7 @@ class Molt:
             if audio_b64:
                 print('Playing audio...')
                 wav_data = base64.b64decode(audio_b64)
-                tmp_wav = tempfile.mktemp(suffix='.wav')
+                tmp_wav = secure_temp_path('.wav')
                 with open(tmp_wav, 'wb') as f:
                     f.write(wav_data)
                 # Sox EQ piped to aplay
@@ -389,7 +397,7 @@ class Molt:
 
         except Exception as e:
             print(f'ERR: {e}')
-            self.ui.text(str(e)[:80])
+            self.ui.text('Request failed. Try again.')
             time.sleep(3)
 
         # Cleanup photos
@@ -424,7 +432,7 @@ class Molt:
 
         except Exception as e:
             print(f'ERR: {e}')
-            self.ui.text(str(e)[:80])
+            self.ui.text('Request failed. Try again.')
             time.sleep(3)
 
         self.ui.go_idle()

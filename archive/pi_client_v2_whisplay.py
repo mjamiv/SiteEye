@@ -364,7 +364,7 @@ def send_voice(audio_path, image_path=None):
             return data
         return {"error": f"Proxy returned {r.status_code}"}
     except Exception as e:
-        return {"error": str(e)[:100]}
+        return {"error": "Request failed"}
 
 
 def send_vision(image_path, prompt="What do you see? Be concise."):
@@ -381,7 +381,7 @@ def send_vision(image_path, prompt="What do you see? Be concise."):
             return r.json()
         return {"error": f"Proxy returned {r.status_code}"}
     except Exception as e:
-        return {"error": str(e)[:100]}
+        return {"error": "Request failed"}
 
 
 # ========================
