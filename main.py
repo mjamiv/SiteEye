@@ -443,7 +443,7 @@ class SiteEye:
                 time.sleep(1)
         except Exception as e:
             log(f"❌ {e}")
-            self.ui.set_state(STATE_ERROR, str(e)[:40])
+            self.ui.set_state(STATE_ERROR, 'Request failed')
             time.sleep(1)
 
         try:
@@ -514,7 +514,7 @@ class SiteEye:
                 time.sleep(1)
         except Exception as e:
             log(f"❌ {e}")
-            self.ui.set_photo_text(str(e)[:40])
+            self.ui.set_photo_text('Request failed')
             time.sleep(1)
 
         self.ui.clear_photo()

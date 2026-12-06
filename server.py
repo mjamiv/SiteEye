@@ -103,8 +103,9 @@ def voice():
                 ]
             )
             assistant_text = resp.choices[0].message.content
-        except Exception as e:
-            assistant_text = f"Vision error: {str(e)[:60]}"
+        except Exception:
+            app.logger.exception("Vision request failed")
+            assistant_text = "Vision service unavailable. Try again."
     else:
         try:
             resp = requests.post(
@@ -125,8 +126,9 @@ def voice():
                 assistant_text = f"Gateway error {resp.status_code}"
         except requests.exceptions.Timeout:
             assistant_text = "Thinking too hard. Try again."
-        except Exception as e:
-            assistant_text = f"Error: {str(e)[:50]}"
+        except Exception:
+            app.logger.exception("Voice request failed")
+            assistant_text = "Service unavailable. Try again."
 
     return jsonify({"transcription": transcription, "response": assistant_text})
 
@@ -157,8 +159,9 @@ def chat():
             assistant_text = f"Gateway error {resp.status_code}"
     except requests.exceptions.Timeout:
         assistant_text = "Thinking too hard. Try again."
-    except Exception as e:
-        assistant_text = f"Error: {str(e)[:50]}"
+    except Exception:
+        app.logger.exception("Chat request failed")
+        assistant_text = "Service unavailable. Try again."
 
     return jsonify({"response": assistant_text})
 
@@ -197,11 +200,12 @@ def vision():
         if resp.status_code == 200:
             assistant_text = resp.json()["choices"][0]["message"]["content"]
         else:
-            assistant_text = f"Gateway error {resp.status_code}: {resp.text[:60]}"
+            assistant_text = f"Gateway error {resp.status_code}"
     except requests.exceptions.Timeout:
         assistant_text = "Thinking too hard. Try again."
-    except Exception as e:
-        assistant_text = f"Vision error: {str(e)[:60]}"
+    except Exception:
+        app.logger.exception("Vision request failed")
+        assistant_text = "Vision service unavailable. Try again."
 
     return jsonify({"response": assistant_text, "prompt": prompt})
 
@@ -238,8 +242,9 @@ def vision_tts():
             response_text = resp.json()["choices"][0]["message"]["content"]
         else:
             response_text = f"Vision error {resp.status_code}"
-    except Exception as e:
-        response_text = f"Vision error: {str(e)[:60]}"
+    except Exception:
+        app.logger.exception("Vision and TTS request failed")
+        response_text = "Vision service unavailable. Try again."
 
     # TTS
     tts_audio = None
@@ -338,8 +343,9 @@ def voice_all():
             assistant_text = f"Gateway error {resp.status_code}"
     except requests.exceptions.Timeout:
         assistant_text = "Thinking too hard. Try again."
-    except Exception as e:
-        assistant_text = f"Error: {str(e)[:50]}"
+    except Exception:
+        app.logger.exception("Chat request failed")
+        assistant_text = "Service unavailable. Try again."
 
     # 3. TTS
     tts_audio = None
@@ -377,8 +383,9 @@ def tts():
             speed=1.1,
         )
         return response.content, 200, {"Content-Type": "audio/wav"}
-    except Exception as e:
-        return jsonify({"error": str(e)[:60]}), 500
+    except Exception:
+        app.logger.exception("TTS request failed")
+        return jsonify({"error": "TTS service unavailable"}), 500
 
 
 @app.route("/dashboard", methods=["GET"])

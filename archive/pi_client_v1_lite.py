@@ -28,7 +28,7 @@ from datetime import datetime
 # --- Config ---
 PROXY_URL = os.environ.get("SITEEYE_PROXY", "https://molted.tail4a98c5.ts.net")
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "8217278203")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 CAPTURE_WIDTH = 640
 CAPTURE_HEIGHT = 480
 
@@ -96,7 +96,7 @@ def send_vision(image_path, prompt="What do you see? Be concise."):
     except requests.exceptions.Timeout:
         return {"error": "Proxy timeout (60s)"}
     except Exception as e:
-        return {"error": str(e)[:80]}
+        return {"error": "Request failed"}
 
 
 def send_telegram(text, image_path=None):

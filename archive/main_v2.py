@@ -30,8 +30,8 @@ from lcd_ui import LcdUI, STATE_IDLE, STATE_LISTENING, STATE_THINKING, STATE_SPE
 
 # --- Config ---
 PROXY_URL = os.environ.get("SITEEYE_PROXY", "https://molted.tail4a98c5.ts.net")
-TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "8358560979:AAHEPmk-qQg9RsmrIR2cXyNP4i4u_Hqtl2U")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "8217278203")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 CAPTURE_WIDTH = 640
 CAPTURE_HEIGHT = 480
 MAX_RECORD_SECONDS = 30
@@ -548,7 +548,7 @@ class SiteEye:
                 time.sleep(1)
         except Exception as e:
             log(f"\u274c {e}")
-            self.ui.set_state(STATE_ERROR, str(e)[:40])
+            self.ui.set_state(STATE_ERROR, 'Request failed')
             time.sleep(1)
 
         for p in [audio_path, img_path]:
@@ -620,7 +620,7 @@ class SiteEye:
                 time.sleep(1)
         except Exception as e:
             log(f"\u274c {e}")
-            self.ui.set_photo_text(str(e)[:40])
+            self.ui.set_photo_text('Request failed')
             time.sleep(1)
 
         self.ui.clear_photo()
