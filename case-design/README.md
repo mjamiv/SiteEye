@@ -204,4 +204,4 @@ Version 6 is a full redesign addressing 13 issues from prototype review (March 1
 
 ---
 
-*Designed by Molt AI for Michael Martello. Living document — updates with each revision.*
+*Designed by Molt AI for mjamiv. Living document — updates with each revision.*
